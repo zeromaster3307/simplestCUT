@@ -203,6 +203,8 @@
     <string name="fx_clear">Effekte dieses Bausteins entfernen</string>
     <string name="fx_this_piece">Dieser Baustein</string>
     <string name="fx_whole_video">Ganzes Video</string>
+    <string name="fx_mirror">Spiegeln</string>
+    <string name="fx_mirror_toggle">Links und rechts vertauschen</string>
     <string name="fx_rotate_left">Nach links drehen</string>
     <string name="fx_rotate_right">Nach rechts drehen</string>
     <string name="fx_aspect_original">Original</string>

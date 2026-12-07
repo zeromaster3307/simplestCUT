@@ -42,8 +42,8 @@ import kotlin.math.roundToLong
  * Abschnitt wird ins Ausgabebild eingepasst (schwarze Balken), Drehung und Ton erledigt Media3, HDR wird je nach
  * [MixSettings.keepHdr] behalten oder auf normale Farben umgerechnet.
  *
- * Mit [effects] (je Abschnitt ein Eintrag): nach dem Einpassen ins Grundbild das ganze Video drehen und zuschneiden
- * (ändert die Ausgabegrösse), dann je Abschnitt drehen (ins Ergebnisbild eingepasst) und zoomen. Die Vorschau
+ * Mit [effects] (je Abschnitt ein Eintrag): nach dem Einpassen ins Grundbild das ganze Video drehen, spiegeln und
+ * zuschneiden (ändert die Ausgabegrösse), dann je Abschnitt drehen (ins Ergebnisbild eingepasst), spiegeln und zoomen. Die Vorschau
  * im Schnittmodus rechnet gleich (PreviewGeometry).
  */
 @OptIn(UnstableApi::class)
@@ -137,11 +137,13 @@ private fun videoEffects(
     val list = mutableListOf<Effect>(base)
     val whole = plan?.whole ?: return list
     rotate(whole.rotation)?.let { list += it }
+    if (whole.mirror) list += mirror()
     whole.crop?.let { list += crop(it) }
     if (section != null && section.rotation != 0) {
         list += rotate(section.rotation)!!
         list += fitOut()
     }
+    if (section?.mirror == true) list += mirror()
     section?.zoom?.let { list += crop(it) }
     if (list.size > 1) list += fitOut()
     // Zensur und Text auf dem fertigen Ergebnisbild, Text zuoberst.
@@ -158,6 +160,10 @@ private fun videoEffects(
 @OptIn(UnstableApi::class)
 private fun rotate(clockwise: Int): Effect? =
     if (clockwise == 0) null else ScaleAndRotateTransformation.Builder().setRotationDegrees((360 - clockwise) % 360f).build()
+
+/** Links und rechts vertauschen. */
+@OptIn(UnstableApi::class)
+private fun mirror(): Effect = ScaleAndRotateTransformation.Builder().setScale(-1f, 1f).build()
 
 /** Ausschnitt in Bruchteilen (y nach unten) als Media3-Crop (Koordinaten -1..1, y nach oben). */
 @OptIn(UnstableApi::class)

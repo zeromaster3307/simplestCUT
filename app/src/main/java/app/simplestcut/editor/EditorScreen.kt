@@ -511,6 +511,7 @@ fun EditorScreen(
                     fxTool = tool
                 }
                 DropdownMenuItem(text = { Text(stringResource(R.string.fx_rotate)) }, onClick = { open(FxEditing.ROTATE) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.fx_mirror)) }, onClick = { open(FxEditing.MIRROR) })
                 DropdownMenuItem(text = { Text(stringResource(R.string.fx_crop)) }, onClick = { open(FxEditing.CROP_WHOLE) })
                 DropdownMenuItem(text = { Text(stringResource(R.string.fx_text)) }, onClick = { open(FxEditing.TEXT) })
                 DropdownMenuItem(text = { Text(stringResource(R.string.fx_censor)) }, onClick = { open(FxEditing.CENSOR) })

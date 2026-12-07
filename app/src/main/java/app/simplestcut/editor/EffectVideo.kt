@@ -100,7 +100,7 @@ fun Modifier.zoomPanGestures(z: ZoomPan, key: Any?, controlsTop: (height: Float)
     }
 
 /** Was gerade im Effekte-Bereich bearbeitet wird (Rahmen über dem Bild). */
-enum class FxEditing { NONE, ROTATE, CROP_WHOLE, ZOOM_SECTION, TEXT, CENSOR }
+enum class FxEditing { NONE, ROTATE, MIRROR, CROP_WHOLE, ZOOM_SECTION, TEXT, CENSOR }
 
 /**
  * Video im Schnittmodus mit Effekten: eigene TextureView (lässt sich anders als die SurfaceView des PlayerView

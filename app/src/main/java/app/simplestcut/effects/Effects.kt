@@ -8,6 +8,10 @@ data class CropRect(val left: Float, val top: Float, val right: Float, val botto
     val height get() = bottom - top
     val isFull get() = left <= 0.0005f && top <= 0.0005f && right >= 0.9995f && bottom >= 0.9995f
 
+    /** Dasselbe Rechteck im gespiegelten Bild (links/rechts vertauscht, mit [vertical] oben/unten). */
+    fun flipped(vertical: Boolean = false) =
+        if (vertical) CropRect(left, 1 - bottom, right, 1 - top) else CropRect(1 - right, top, 1 - left, bottom)
+
     companion object {
         val FULL = CropRect(0f, 0f, 1f, 1f)
 
@@ -42,19 +46,35 @@ enum class CropAspect(val ratio: Float?) {
 
 /**
  * Effekte eines Abschnitts (Baustein): [rotation] im Uhrzeigersinn (0, 90, 180, 270), das gedrehte Bild wird ins
- * Ergebnisbild eingepasst; [zoom] = gezeigter Ausschnitt des Ergebnisbildes (gleiches Seitenverhältnis), die
- * Ausgabegrösse bleibt.
+ * Ergebnisbild eingepasst; [mirror] = danach links und rechts vertauscht; [zoom] = gezeigter Ausschnitt des
+ * Ergebnisbildes (gleiches Seitenverhältnis), die Ausgabegrösse bleibt.
  */
 data class SectionFx(
     val rotation: Int = 0,
     val zoom: CropRect? = null,
     val texts: List<TextFx> = emptyList(),
     val censors: List<CensorFx> = emptyList(),
+    val mirror: Boolean = false,
 ) {
-    val isNone get() = rotation == 0 && zoom == null && texts.isEmpty() && censors.isEmpty()
+    val isNone get() = rotation == 0 && !mirror && zoom == null && texts.isEmpty() && censors.isEmpty()
 
     /** Ohne Text und Zensur (nur die Bildlage). */
-    val geometryOnly get() = SectionFx(rotation, zoom)
+    val geometryOnly get() = SectionFx(rotation, zoom, mirror = mirror)
+
+    /**
+     * Spiegeln umschalten. Zoom und Zensur wandern mit, damit sie auf demselben Bildinhalt bleiben (Text bleibt
+     * stehen und lesbar).
+     */
+    fun toggleMirror() = copy(mirror = !mirror, zoom = zoom?.flipped(), censors = censors.map { it.flipped() })
+
+    /**
+     * Das ganze Video wurde gespiegelt: Zoom und Zensur dieses Abschnitts nachziehen. Ist der Abschnitt um
+     * 90°/270° gedreht, steht das Bild darin danach auf dem Kopf statt seitenverkehrt.
+     */
+    fun wholeMirrored(): SectionFx {
+        val vertical = rotation % 180 != 0
+        return copy(zoom = zoom?.flipped(vertical), censors = censors.map { it.flipped(vertical) })
+    }
 
     companion object {
         val NONE = SectionFx()
@@ -62,8 +82,8 @@ data class SectionFx(
 }
 
 /**
- * Effekte fürs ganze Video: [rotation] im Uhrzeigersinn, danach [crop] (Bruchteile des gedrehten Bildes) mit der
- * Vorlage [aspect]. Ändert die Grösse des Ergebnisses.
+ * Effekte fürs ganze Video: [rotation] im Uhrzeigersinn, dann [mirror] (links und rechts vertauscht), danach [crop]
+ * (Bruchteile des gedrehten, gespiegelten Bildes) mit der Vorlage [aspect]. Ändert die Grösse des Ergebnisses.
  */
 data class WholeFx(
     val rotation: Int = 0,
@@ -71,11 +91,15 @@ data class WholeFx(
     val aspect: CropAspect = CropAspect.ORIGINAL,
     val texts: List<TextFx> = emptyList(),
     val censors: List<CensorFx> = emptyList(),
+    val mirror: Boolean = false,
 ) {
-    val isNone get() = rotation == 0 && crop == null && texts.isEmpty() && censors.isEmpty()
+    val isNone get() = rotation == 0 && !mirror && crop == null && texts.isEmpty() && censors.isEmpty()
 
-    /** Was nur mit Neukodieren geht (alles ausser Drehen). */
-    val needsReencode get() = crop != null || texts.isNotEmpty() || censors.isNotEmpty()
+    /** Was nur mit Neukodieren geht (alles ausser Drehen). Spiegeln gehört dazu: Player beachten nur die Drehung. */
+    val needsReencode get() = mirror || crop != null || texts.isNotEmpty() || censors.isNotEmpty()
+
+    /** Spiegeln umschalten; Ausschnitt und Zensur wandern mit (siehe [SectionFx.toggleMirror]). */
+    fun toggleMirror() = copy(mirror = !mirror, crop = crop?.flipped(), censors = censors.map { it.flipped() })
 
     /** Grösse des gedrehten Bildes bei Ausgangsgrösse [w]×[h]. */
     fun rotatedSize(w: Int, h: Int): Pair<Int, Int> = if (rotation % 180 == 0) w to h else h to w
@@ -167,6 +191,9 @@ data class CensorFx(
     val track: Boolean = false,
 ) {
     val moving get() = keys.size > 1
+
+    /** Derselbe Bereich im gespiegelten Bild. */
+    fun flipped(vertical: Boolean = false) = copy(keys = keys.map { it.copy(rect = it.rect.flipped(vertical)) })
 
     /** Bereich zur Zeit [t]; [timeOf] liefert die Zeit eines Schlüsselbildes (gleicher Bezug wie [t]). */
     fun rectAt(t: Long, timeOf: (Int) -> Long): CropRect {

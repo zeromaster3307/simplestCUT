@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ import app.simplestcut.effects.turn
 
 /**
  * Bedienleiste beim Bearbeiten eines Effekts (Zurücksetzen beendet die Bearbeitung wie Fertig) (statt der Schnitt-Knöpfe): oben die Wahl "Dieser Baustein" /
- * "Ganzes Video", darunter Drehen bzw. Formatvorlagen fürs Zuschneiden. Der Baustein ist der unter der
+ * "Ganzes Video", darunter Drehen, Spiegeln bzw. Formatvorlagen fürs Zuschneiden. Der Baustein ist der unter der
  * Abspielposition. Zuschneiden des ganzen Videos und Zoomen eines Bausteins geschehen mit dem Rahmen im Bild.
  */
 @Composable
@@ -86,6 +87,23 @@ fun EffectPanel(
                     }
                 }
             }
+            FxEditing.MIRROR -> {
+                val on = if (whole) cut.whole.mirror else cut.blockFx(block!!).mirror
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FilledTonalIconToggleButton(
+                        checked = on,
+                        onCheckedChange = {
+                            if (whole) cut.toggleWholeMirror() else cut.setBlockFx(block!!, cut.blockFx(block).toggleMirror())
+                        },
+                    ) {
+                        Icon(FlipIcon, contentDescription = stringResource(R.string.fx_mirror_toggle))
+                    }
+                }
+            }
             FxEditing.CROP_WHOLE, FxEditing.ZOOM_SECTION -> {
                 if (whole) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -121,6 +139,8 @@ fun EffectPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = {
                 when {
+                    editing == FxEditing.MIRROR && whole -> if (cut.whole.mirror) cut.toggleWholeMirror()
+                    editing == FxEditing.MIRROR -> cut.blockFx(block!!).let { if (it.mirror) cut.setBlockFx(block, it.toggleMirror()) }
                     editing == FxEditing.ROTATE && whole -> cut.whole = cut.whole.copy(rotation = 0, crop = null, aspect = CropAspect.ORIGINAL)
                     editing == FxEditing.ROTATE -> cut.setBlockFx(block!!, cut.blockFx(block).copy(rotation = 0, zoom = null))
                     whole -> cut.whole = cut.whole.copy(crop = null, aspect = CropAspect.ORIGINAL)
@@ -139,6 +159,18 @@ private fun Hint(text: String) {
         text, Modifier.padding(vertical = 8.dp),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** Material-Symbol "flip" (spiegeln). */
+val FlipIcon: ImageVector by lazy {
+    ImageVector.Builder("Flip", 24.dp, 24.dp, 24f, 24f).addPath(
+        pathData = addPathNodes(
+            "M15,21h2v-2h-2v2zM19,9h2V7h-2v2zM3,5v14c0,1.1 0.9,2 2,2h4v-2H5V5h4V3H5c-1.1,0 -2,0.9 -2,2zM19,3v2h2" +
+                "c0,-1.1 -0.9,-2 -2,-2zM11,23h2V1h-2v22zM19,17h2v-2h-2v2zM15,5h2V3h-2v2zM19,13h2v-2h-2v2zM19,21" +
+                "c1.1,0 2,-0.9 2,-2h-2v2z"
+        ),
+        fill = SolidColor(Color.Black),
+    ).build()
 }
 
 /** Material-Symbol "rotate_left". */

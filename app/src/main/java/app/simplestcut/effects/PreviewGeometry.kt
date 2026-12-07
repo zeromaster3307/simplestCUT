@@ -34,6 +34,9 @@ private fun rotateFrame(rotation: Int, w: Float, h: Float): Pair<Affine, Pair<Fl
     else -> Affine.IDENTITY to (w to h)
 }
 
+/** Bild der Breite [w] spiegeln (links und rechts vertauscht). */
+private fun mirrorFrame(w: Float) = Affine(-1f, 0f, w, 0f, 1f, 0f)
+
 /** Bild [w]×[h] mittig in [bw]×[bh] einpassen (schwarze Balken). */
 private fun fit(w: Float, h: Float, bw: Float, bh: Float): Affine {
     val k = min(bw / w, bh / h)
@@ -55,7 +58,8 @@ enum class PreviewStage {
 /**
  * Vorschau der Effekte: Wohin ein Bild des laufenden Clips (Grösse [clipW]×[clipH] wie angezeigt) auf dem
  * Bildschirm ([viewW]×[viewH]) kommt. Gleiche Reihenfolge wie beim Export (siehe Transcoder): Clip ins
- * Grundbild [baseW]×[baseH] einpassen, ganzes Video drehen und zuschneiden, Abschnitt drehen (eingepasst) und zoomen.
+ * Grundbild [baseW]×[baseH] einpassen, ganzes Video drehen, spiegeln und zuschneiden, Abschnitt drehen (eingepasst),
+ * spiegeln und zoomen.
  */
 class PreviewGeometry(
     clipW: Float, clipH: Float,
@@ -78,6 +82,7 @@ class PreviewGeometry(
         val (rot, rotated) = rotateFrame(whole.rotation, baseW, baseH)
         m = m.then(rot)
         var (w, h) = rotated
+        if (whole.mirror) m = m.then(mirrorFrame(w))
         if (stage != PreviewStage.WHOLE_ROTATED) {
             whole.crop?.let { c ->
                 m = m.then(Affine.translate(-c.left * w, -c.top * h))
@@ -88,6 +93,7 @@ class PreviewGeometry(
                 val (srot, size) = rotateFrame(section.rotation, w, h)
                 m = m.then(srot).then(fit(size.first, size.second, w, h))
             }
+            if (section.mirror) m = m.then(mirrorFrame(w))
             if (stage == PreviewStage.FULL) section.zoom?.let { z ->
                 m = m.then(Affine.translate(-z.left * w, -z.top * h)).then(Affine.scale(1 / z.width, 1 / z.height))
             }

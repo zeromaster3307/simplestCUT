@@ -206,6 +206,8 @@
     <string name="fx_clear">Remove effects from this piece</string>
     <string name="fx_this_piece">This piece</string>
     <string name="fx_whole_video">Whole video</string>
+    <string name="fx_mirror">Mirror</string>
+    <string name="fx_mirror_toggle">Mirror left and right</string>
     <string name="fx_rotate_left">Rotate left</string>
     <string name="fx_rotate_right">Rotate right</string>
     <string name="fx_aspect_original">Original</string>

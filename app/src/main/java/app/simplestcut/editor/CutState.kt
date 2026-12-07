@@ -242,6 +242,12 @@ class CutState(val frames: FrameIndex) {
         spans = result
     }
 
+    /** Ganzes Video spiegeln bzw. entspiegeln; was auf den Bausteinen liegt (Zoom, Zensur), wandert mit. */
+    fun toggleWholeMirror() {
+        whole = whole.toggleMirror()
+        spans = spans.map { it.copy(fx = it.fx.wholeMirrored()) }
+    }
+
     /** Texte des ganzen Videos ([wholeScope]) bzw. von Baustein [block]. */
     fun texts(block: Int?, wholeScope: Boolean): List<TextFx> =
         if (wholeScope || block == null) whole.texts else blockFx(block).texts

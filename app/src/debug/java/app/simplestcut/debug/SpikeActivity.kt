@@ -162,7 +162,8 @@ class SpikeActivity : Activity() {
                             .settings(app.simplestcut.merge.Resolution(w, h))
                     }
                     val segments = frames.segments(ranges)
-                    // Effekte (für alle Abschnitte gleich): --ei wrot 90, --es wcrop l,t,r,b, --ei srot 90, --es szoom l,t,r,b
+                    // Effekte (für alle Abschnitte gleich): --ei wrot 90, --es wcrop l,t,r,b, --ei srot 90, --es szoom l,t,r,b,
+                    // --ez wmir true / --ez smir true = spiegeln
                     fun rect(key: String) = intent.getStringExtra(key)?.split(",")?.map { it.toFloat() }
                         ?.let { (l, t, r, b) -> app.simplestcut.effects.CropRect(l, t, r, b) }
                     // Text/Zensur: --es text "Hallo" (ganzes Video, mit --ez fade true), --es censor "modus,l,t,r,b[,oval]"
@@ -177,8 +178,8 @@ class SpikeActivity : Activity() {
                         rect("censorEnd")?.let { keys += app.simplestcut.effects.CensorKey(lastFrame, it) }
                         app.simplestcut.effects.CensorFx(keys, app.simplestcut.effects.CensorMode.entries[v[0].toInt()], oval = v.getOrNull(5) == "oval", track = keys.size > 1)
                     } ?: emptyList()
-                    val whole = app.simplestcut.effects.WholeFx(intent.getIntExtra("wrot", 0), rect("wcrop"), texts = texts)
-                    val section = app.simplestcut.effects.SectionFx(intent.getIntExtra("srot", 0), rect("szoom"), censors = censors)
+                    val whole = app.simplestcut.effects.WholeFx(intent.getIntExtra("wrot", 0), rect("wcrop"), texts = texts, mirror = intent.getBooleanExtra("wmir", false))
+                    val section = app.simplestcut.effects.SectionFx(intent.getIntExtra("srot", 0), rect("szoom"), censors = censors, mirror = intent.getBooleanExtra("smir", false))
                     val total = frames.timesUs[lastFrame] - frames.timesUs[firstFrame] + frames.frameDurationUs
                     var offset = 0L
                     val timings = segments.map { seg ->
