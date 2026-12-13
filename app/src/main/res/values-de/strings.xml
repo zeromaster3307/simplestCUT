@@ -23,6 +23,7 @@
     </plurals>
     <string name="delete_permanently">Endgültig löschen</string>
     <string name="dim_buttons">Nur hinter Knöpfen</string>
+    <string name="dim_explain">Tippst du beim Abspielen aufs Video, erscheinen die Bedienknöpfe. Damit man sie auf hellen Videos gut erkennt, wird das Bild dahinter dunkler. Hier wählst du, was abgedunkelt wird:</string>
     <string name="dim_full">Ganz</string>
     <string name="dim_none">Nie</string>
     <string name="discard">Verwerfen</string>
@@ -49,6 +50,8 @@
     <string name="full_reencode_failed">Das Neukodieren der Schnittkanten hat nicht geklappt (%1$s). Stattdessen kann das ganze Video neu kodiert werden (als H.265): dauert länger, die Datei wird meist grösser. Ohne Neukodieren geht es mit Speichern (Diskette).</string>
     <string name="full_reencode_format">Bei diesem Videoformat (z. B. AV1) können nicht nur die Schnittkanten neu kodiert werden. Exportieren kodiert das ganze Video neu (als H.265): dauert länger, die Datei wird meist grösser. Ohne Neukodieren geht es mit Speichern (Diskette).</string>
     <string name="full_reencode_title">Ganzes Video neu kodieren?</string>
+    <string name="gallery_preview">Bewegte Vorschau</string>
+    <string name="gallery_preview_sub">Das zuletzt berührte Video läuft stumm in der Galerie</string>
     <string name="info">Infos</string>
     <string name="info_audio">Ton</string>
     <string name="info_bitrate">Datenrate</string>
@@ -146,7 +149,13 @@
     <string name="saving">Speichere…</string>
     <string name="section_cutting">Schneiden</string>
     <string name="section_design">Design</string>
+    <string name="search">Suchen</string>
+    <string name="search_clear">Suchtext löschen</string>
+    <string name="search_end">Suche schließen</string>
+    <string name="search_in">In %1$s suchen</string>
+    <string name="search_nothing">Keine Treffer.</string>
     <string name="section_dim">Bild abdunkeln bei Bedienung</string>
+    <string name="section_gallery">Galerie</string>
     <string name="section_language">Sprache</string>
     <string name="section_playback">Wiedergabe</string>
     <string name="section_start">Beim Start zeigen</string>
@@ -163,6 +172,10 @@
     <string name="shared_folders">Freigegebene Ordner</string>
     <string name="shared_folders_count">Freigegebene Ordner (%1$d)</string>
     <string name="shared_folders_none">Keine. Ordner wie WhatsApp werden beim ersten Speichern oder Verschieben freigegeben.</string>
+    <string name="show_names">Dateinamen anzeigen</string>
+    <string name="show_names_search">Dateinamen bei der Suche anzeigen</string>
+    <string name="show_names_search_sub">Damit man sieht, warum ein Video gefunden wurde</string>
+    <string name="show_names_sub">Name unter jedem Video</string>
     <string name="sort">Sortieren</string>
     <string name="sort_date">Datum</string>
     <string name="sort_duration">Länge</string>

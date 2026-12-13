@@ -24,6 +24,7 @@
     </plurals>
     <string name="delete_permanently">Delete permanently</string>
     <string name="dim_buttons">Only behind buttons</string>
+    <string name="dim_explain">When you tap a playing video, the controls appear. Dimming the picture behind them keeps them readable on bright videos. Choose what gets darker:</string>
     <string name="dim_full">Whole picture</string>
     <string name="dim_none">Never</string>
     <string name="discard">Discard</string>
@@ -50,6 +51,8 @@
     <string name="full_reencode_failed">Re-encoding the cut edges did not work (%1$s). Instead, the whole video can be re-encoded (as H.265): this takes longer and the file usually gets bigger. Without re-encoding, use Save (floppy disk).</string>
     <string name="full_reencode_format">With this video format (e.g. AV1), not only the cut edges can be re-encoded. Export re-encodes the whole video (as H.265): this takes longer and the file usually gets bigger. Without re-encoding, use Save (floppy disk).</string>
     <string name="full_reencode_title">Re-encode the whole video?</string>
+    <string name="gallery_preview">Moving preview</string>
+    <string name="gallery_preview_sub">The video you touched last plays silently in the gallery</string>
     <string name="info">Info</string>
     <string name="info_audio">Sound</string>
     <string name="info_bitrate">Bit rate</string>
@@ -147,7 +150,13 @@
     <string name="saving">Saving…</string>
     <string name="section_cutting">Cutting</string>
     <string name="section_design">Design</string>
+    <string name="search">Search</string>
+    <string name="search_clear">Clear search text</string>
+    <string name="search_end">Close search</string>
+    <string name="search_in">Search in %1$s</string>
+    <string name="search_nothing">No matches.</string>
     <string name="section_dim">Dim picture while controls are shown</string>
+    <string name="section_gallery">Gallery</string>
     <string name="section_language">Language</string>
     <string name="section_playback">Playback</string>
     <string name="section_start">Show at start</string>
@@ -164,6 +173,10 @@
     <string name="shared_folders">Shared folders</string>
     <string name="shared_folders_count">Shared folders (%1$d)</string>
     <string name="shared_folders_none">None. Folders such as WhatsApp are shared the first time you save or move there.</string>
+    <string name="show_names">Show file names</string>
+    <string name="show_names_search">Show file names while searching</string>
+    <string name="show_names_search_sub">So you can see why a video was found</string>
+    <string name="show_names_sub">Name below each video</string>
     <string name="sort">Sort</string>
     <string name="sort_date">Date</string>
     <string name="sort_duration">Length</string>

@@ -2,6 +2,7 @@ package app.simplestcut.gallery
 
 import app.simplestcut.storage.StorageFolders
 import app.simplestcut.demo.DemoMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.flow.first
@@ -20,6 +21,7 @@ import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -36,6 +38,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info
@@ -93,6 +96,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
@@ -122,6 +126,7 @@ fun GalleryScreen(
     folderId: Long?,
     onFolderChange: (Long?) -> Unit,
     gridState: LazyGridState,
+    search: GallerySearch,
     onOpen: (VideoItem) -> Unit,
     /** Mehrere Videos zusammenfügen (in Auswahl-Reihenfolge der Galerie übergeben). */
     onMerge: (List<VideoItem>) -> Unit,
@@ -231,7 +236,17 @@ fun GalleryScreen(
         }
         inFolder.sortedWith(if (descending) comparator.reversed() else comparator)
     }
+    val query = search.query
+    val found = remember(shown, query) { shown.matching(query) }
+    val folderName = if (inTrash) stringResource(R.string.trash)
+    else folders.firstOrNull { it.id == folderId }?.name ?: stringResource(R.string.all_videos)
     val selecting = selected.isNotEmpty()
+
+    // Nach dem Schliessen der Suche wieder dorthin, wo man vorher war.
+    LaunchedEffect(query == null) {
+        if (query == null) search.takeReturnIndex().let { if (it >= 0) gridState.scrollToItem(it) }
+    }
+    BackHandler(enabled = query != null) { search.close() }
 
     BackHandler(enabled = selecting) { selected = emptySet() }
 
@@ -248,8 +263,8 @@ fun GalleryScreen(
                     title = { Text(stringResource(R.string.selected_count, selected.size)) },
                     actions = {
                         if (inTrash) {
-                            if (selected.size < shown.size) {
-                                IconButton(onClick = { selected = shown.map { it.uri }.toSet() }) {
+                            if (selected.size < found.size) {
+                                IconButton(onClick = { selected = found.map { it.uri }.toSet() }) {
                                     Icon(SelectAllIcon, contentDescription = stringResource(R.string.select_all))
                                 }
                             }
@@ -300,6 +315,16 @@ fun GalleryScreen(
                         }
                     },
                 )
+            } else if (query != null) {
+                SearchTopBar(
+                    query = query,
+                    placeholder = stringResource(R.string.search_in, folderName),
+                    onChange = {
+                        search.update(it)
+                        scope.launch { gridState.scrollToItem(0) }
+                    },
+                    onClose = search::close,
+                )
             } else {
                 TopAppBar(
                     title = {
@@ -309,9 +334,7 @@ fun GalleryScreen(
                                 // Im Demo-Modus kein Ordner-Menü (es zeigte die Namen aller Ordner).
                                 modifier = Modifier.combinedClickable(onClick = { if (demoFolder == null) folderMenuOpen = true }),
                             ) {
-                                val name = if (inTrash) stringResource(R.string.trash)
-                                else folders.firstOrNull { it.id == folderId }?.name ?: stringResource(R.string.all_videos)
-                                Text(name)
+                                Text(folderName, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                 if (demoFolder == null) Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.choose_folder))
                             }
                             DropdownMenu(expanded = folderMenuOpen, onDismissRequest = { folderMenuOpen = false }) {
@@ -337,6 +360,9 @@ fun GalleryScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = { search.open(gridState.firstVisibleItemIndex) }) {
+                            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search))
+                        }
                         Box {
                             IconButton(onClick = { sortMenuOpen = true }) {
                                 Icon(SortIcon, contentDescription = stringResource(R.string.sort))
@@ -406,8 +432,11 @@ fun GalleryScreen(
                 )
                 videos == null -> Unit
                 else -> VideoGrid(
-                    videos = shown,
+                    videos = found,
+                    searching = !query.isNullOrBlank(),
+                    showNames = settings.showNames || (query != null && settings.showNamesInSearch),
                     gridState = gridState,
+                    preview = settings.galleryPreview,
                     columns = settings.gridColumns,
                     onColumnsChange = settings::updateGridColumns,
                     partial = access == Access.PARTIAL,
@@ -457,6 +486,9 @@ private fun NoAccess(onRequest: () -> Unit, onSettings: () -> Unit) {
 @Composable
 private fun VideoGrid(
     videos: List<VideoItem>,
+    searching: Boolean,
+    showNames: Boolean,
+    preview: Boolean,
     gridState: LazyGridState,
     columns: Int,
     onColumnsChange: (Int) -> Unit,
@@ -469,6 +501,7 @@ private fun VideoGrid(
 ) {
     val scope = rememberCoroutineScope()
     val currentColumns by rememberUpdatedState(columns)
+    val previewState = rememberPreviewState(gridState, preview)
     val currentOnColumnsChange by rememberUpdatedState(onColumnsChange)
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
@@ -477,6 +510,7 @@ private fun VideoGrid(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier
             .fillMaxSize()
+            .then(if (preview) with(previewState) { Modifier.observeTouch() } else Modifier)
             // Zwei Finger aufziehen/zusammenschieben: weniger/mehr Spalten (2..5). Ein Finger scrollt wie gewohnt.
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -535,7 +569,13 @@ private fun VideoGrid(
         if (videos.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    stringResource(if (inTrash) R.string.trash_empty else R.string.no_videos),
+                    stringResource(
+                        when {
+                            searching -> R.string.search_nothing
+                            inTrash -> R.string.trash_empty
+                            else -> R.string.no_videos
+                        }
+                    ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(32.dp),
                 )
@@ -543,49 +583,66 @@ private fun VideoGrid(
         }
         items(videos, key = { it.uri }) { video ->
             val isSelected = video.uri in selected
-            Box(
+            Column(
                 Modifier
                     .animateItem()
-                    .aspectRatio(1f)
                     .combinedClickable(onClick = { onTap(video) }, onLongClick = { onLongPress(video) })
                     // Für Screenreader (und die Aufnahme-Skripte der Erklär-Videos): Name des Videos
                     .semantics { contentDescription = video.name }
             ) {
-                VideoThumbnail(video.uri, Modifier.fillMaxSize())
-                if (isSelected) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.35f))
-                            .border(3.dp, MaterialTheme.colorScheme.primary)
-                    )
-                    Icon(
-                        Icons.Filled.CheckCircle,
-                        contentDescription = stringResource(R.string.selected),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
-                    )
-                }
-                Text(
-                    formatDuration(video.durationMs),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(4.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 4.dp, vertical = 1.dp),
-                )
-                if (video.isTrashed) {
+                Box(Modifier.aspectRatio(1f)) {
+                    VideoThumbnail(video.uri, Modifier.fillMaxSize())
+                    if (preview && previewState.playing == video.uri) VideoPreview(video.uri, Modifier.fillMaxSize())
+                    if (isSelected) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.35f))
+                                .border(3.dp, MaterialTheme.colorScheme.primary)
+                        )
+                        Icon(
+                            Icons.Filled.CheckCircle,
+                            contentDescription = stringResource(R.string.selected),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        )
+                    }
                     Text(
-                        daysLeftLabel(video.expiresMs),
+                        formatDuration(video.durationMs),
                         color = Color.White,
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier
-                            .align(Alignment.BottomStart)
+                            .align(Alignment.BottomEnd)
                             .padding(4.dp)
                             .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
                             .padding(horizontal = 4.dp, vertical = 1.dp),
+                    )
+                    if (video.isTrashed) {
+                        Text(
+                            daysLeftLabel(video.expiresMs),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(4.dp)
+                                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 4.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+                if (showNames) {
+                    Text(
+                        video.name.substringBeforeLast('.'),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        // In der Mitte kürzen: Kameranamen unterscheiden sich erst am Ende.
+                        // Markiert läuft der Name als Laufband durch, falls er nicht ganz hinpasst.
+                        overflow = if (isSelected) TextOverflow.Clip else TextOverflow.MiddleEllipsis,
+                        // Der Name steht für Screenreader schon an der ganzen Kachel.
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp, vertical = 3.dp)
+                            .clearAndSetSemantics { }
+                            .then(if (isSelected) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier),
                     )
                 }
             }

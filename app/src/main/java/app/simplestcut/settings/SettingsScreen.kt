@@ -82,6 +82,28 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit) {
                     ),
                 )
             }
+            SectionTitle(stringResource(R.string.section_gallery))
+            SwitchRow(
+                title = stringResource(R.string.show_names),
+                subtitle = stringResource(R.string.show_names_sub),
+                checked = settings.showNames,
+                onChange = settings::updateShowNames,
+            )
+            // Nur von Bedeutung, wenn die Namen nicht ohnehin immer zu sehen sind.
+            if (!settings.showNames) {
+                SwitchRow(
+                    title = stringResource(R.string.show_names_search),
+                    subtitle = stringResource(R.string.show_names_search_sub),
+                    checked = settings.showNamesInSearch,
+                    onChange = settings::updateShowNamesInSearch,
+                )
+            }
+            SwitchRow(
+                title = stringResource(R.string.gallery_preview),
+                subtitle = stringResource(R.string.gallery_preview_sub),
+                checked = settings.galleryPreview,
+                onChange = settings::updateGalleryPreview,
+            )
             SectionTitle(stringResource(R.string.section_playback))
             SwitchRow(
                 title = stringResource(R.string.autoplay),
@@ -96,6 +118,12 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit) {
                 onChange = settings::updateLoop,
             )
             SectionTitle(stringResource(R.string.section_dim))
+            Text(
+                stringResource(R.string.dim_explain),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
             ControlsDim.entries.forEach { option ->
                 ListItem(
                     headlineContent = { Text(stringResource(option.label)) },

@@ -25,6 +25,7 @@ A simple Android app for cutting and joining phone videos — frame-accurate, fa
 
 **Simple gallery**
 - All videos by folder, sorted by date, length or size.
+- Search by file or folder name; optional file names and moving previews.
 - Rename, move, share, delete — with trash and undo.
 
 **Private**

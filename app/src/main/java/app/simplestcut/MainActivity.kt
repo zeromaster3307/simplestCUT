@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.simplestcut.editor.EditorScreen
 import app.simplestcut.gallery.GalleryScreen
+import app.simplestcut.gallery.GallerySearch
 import app.simplestcut.merge.MergeListScreen
 import app.simplestcut.merge.MixSettings
 import app.simplestcut.gallery.VideoItem
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     val gridState = rememberLazyGridState()
+                    val search = remember { GallerySearch() }
                     val deleter = rememberDeleter()
                     val video = openVideo
                     val cutting = cutVideo
@@ -128,6 +130,7 @@ class MainActivity : ComponentActivity() {
                                 if (it != TRASH_FOLDER) settings.rememberFolder(it)
                             },
                             gridState = gridState,
+                            search = search,
                             onOpen = { openVideo = it },
                             onMerge = { mergeList = it },
                             onCut = { cutVideo = it },

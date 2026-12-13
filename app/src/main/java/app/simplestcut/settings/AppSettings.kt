@@ -37,6 +37,33 @@ class AppSettings(context: Context) {
         prefs.edit().putInt(KEY_GRID_COLUMNS, gridColumns).apply()
     }
 
+    /** Dateiname unter jedem Video in der Galerie. */
+    var showNames by mutableStateOf(prefs.getBoolean(KEY_SHOW_NAMES, false))
+        private set
+
+    fun updateShowNames(value: Boolean) {
+        showNames = value
+        prefs.edit().putBoolean(KEY_SHOW_NAMES, value).apply()
+    }
+
+    /** Dateinamen während der Suche einblenden, auch wenn [showNames] aus ist. */
+    var showNamesInSearch by mutableStateOf(prefs.getBoolean(KEY_SHOW_NAMES_SEARCH, true))
+        private set
+
+    fun updateShowNamesInSearch(value: Boolean) {
+        showNamesInSearch = value
+        prefs.edit().putBoolean(KEY_SHOW_NAMES_SEARCH, value).apply()
+    }
+
+    /** Zuletzt berührtes Video spielt stumm in seiner Kachel. */
+    var galleryPreview by mutableStateOf(prefs.getBoolean(KEY_GALLERY_PREVIEW, false))
+        private set
+
+    fun updateGalleryPreview(value: Boolean) {
+        galleryPreview = value
+        prefs.edit().putBoolean(KEY_GALLERY_PREVIEW, value).apply()
+    }
+
     var themeMode by mutableStateOf(
         ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME, null) } ?: ThemeMode.SYSTEM
     )
@@ -135,6 +162,9 @@ class AppSettings(context: Context) {
         const val KEY_CONTROLS_DIM = "controls_dim"
         const val KEY_DRAG_PLAYHEAD = "drag_playhead"
         const val KEY_THEME = "theme"
+        const val KEY_SHOW_NAMES = "show_names"
+        const val KEY_SHOW_NAMES_SEARCH = "show_names_search"
+        const val KEY_GALLERY_PREVIEW = "gallery_preview"
         const val KEY_GRID_COLUMNS = "grid_columns"
         const val KEY_AUTOPLAY = "autoplay"
         const val KEY_LOOP = "loop"
